@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>SIP Pro - Smart Investment Planner</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{background:#f0f4ff;color:#1e293b;min-height:100vh}
+.hidden{display:none!important}
+.th-blue{--p:#4f6ef7;--a:#7c3aed;--bg:#f0f4ff;--card:#fff;--txt:#1e293b;--sub:#64748b;--brd:#e2e8f0}
+.th-green{--p:#16a34a;--a:#15803d;--bg:#f0fdf4;--card:#fff;--txt:#1e293b;--sub:#64748b;--brd:#e2e8f0}
+.th-orange{--p:#ea580c;--a:#c2410c;--bg:#fff7ed;--card:#fff;--txt:#1e293b;--sub:#64748b;--brd:#e2e8f0}
+.th-pink{--p:#db2777;--a:#9d174d;--bg:#fdf2f8;--card:#fff;--txt:#1e293b;--sub:#64748b;--brd:#e2e8f0}
+.th-teal{--p:#0d9488;--a:#0f766e;--bg:#f0fdfa;--card:#fff;--txt:#1e293b;--sub:#64748b;--brd:#e2e8f0}
+.th-dark{--p:#6366f1;--a:#818cf8;--bg:#0f172a;--card:#1e293b;--txt:#f1f5f9;--sub:#94a3b8;--brd:#334155}
+.screen{display:none;width:100%;min-height:100vh;background:var(--bg,#f0f4ff);color:var(--txt,#1e293b)}
+.screen.on{display:flex;flex-direction:column}
+.app-body{flex:1;overflow:hidden}
+.pg{display:none;padding:16px;height:calc(100vh - 60px);overflow-y:auto}
+.pg.on{display:block}
+#signin{align-items:center;justify-content:center;padding:24px}
+.si-card{background:#fff;border-radius:24px;padding:36px 24px;width:100%;max-width:380px;box-shadow:0 8px 40px rgba(79,110,247,0.15)}
+.logo{text-align:center;margin-bottom:28px}
+.logo-ic{width:70px;height:70px;background:linear-gradient(135deg,#4f6ef7,#7c3aed);border-radius:22px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:36px}
+.logo h1{font-size:24px;font-weight:800;color:#4f6ef7}
+.logo p{font-size:13px;color:#64748b;margin-top:4px}
+.fg{margin-bottom:16px}
+.fg label{display:block;font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px}
+.fg input{width:100%;padding:13px 16px;border:2px solid #e2e8f0;border-radius:12px;font-size:15px;outline:none;background:#f8fafc;color:#1e293b}
+.fg input:focus{border-color:#4f6ef7;background:#fff}
+.si-btn{width:100%;padding:15px;background:linear-gradient(135deg,#4f6ef7,#7c3aed);color:#fff;border:none;border-radius:14px;font-size:16px;font-weight:700;cursor:pointer;margin-top:4px}
+.bnav{display:flex;background:var(--card,#fff);border-top:2px solid var(--brd,#e2e8f0);height:60px;position:sticky;bottom:0;z-index:50}
+.nb{flex:1;background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;font-weight:700;color:var(--sub,#64748b)}
+.nb.on{color:var(--p,#4f6ef7)}
+.nb .ni{font-size:22px}
+.ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.ph h2{font-size:20px;font-weight:800;color:var(--txt,#1e293b)}
+.card{background:var(--card,#fff);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 2px 14px rgba(0,0,0,0.07)}
+.ctitle{font-size:11px;font-weight:700;color:var(--sub,#64748b);text-transform:uppercase;letter-spacing:.6px;margin-bottom:14px}
+.sg{margin-bottom:18px}
+.sl-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.sl-lbl{font-size:13px;font-weight:600;color:var(--sub,#64748b)}
+.sl-val{font-size:15px;font-weight:800;color:var(--p,#4f6ef7)}
+input[type=range]{width:100%;-webkit-appearance:none;height:7px;border-radius:4px;background:var(--brd,#e2e8f0);outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--p,#4f6ef7);cursor:pointer;box-shadow:0 0 0 4px rgba(79,110,247,0.2)}
+.rg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rc{background:var(--bg,#f0f4ff);border-radius:14px;padding:14px;text-align:center}
+.rc.full{grid-column:span 2}
+.rc .rl{font-size:11px;color:var(--sub,#64748b);font-weight:600;margin-bottom:6px}
+.rc .rv{font-size:18px;font-weight:800;color:var(--p,#4f6ef7)}
+.rc.grn .rv{color:#10b981}
+.rc.pur .rv{color:#7c3aed;font-size:22px}
+.pal-row{display:flex;gap:10px;flex-wrap:wrap}
+.pc{width:34px;height:34px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:transform .2s}
+.pc.on{border-color:var(--txt,#1e293b);transform:scale(1.12)}
+.dg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.dc{background:var(--card,#fff);border-radius:14px;padding:14px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,0.05)}
+.dc .dl{font-size:11px;color:var(--sub,#64748b);font-weight:600;margin-bottom:5px}
+.dc .dv{font-size:16px;font-weight:800;color:var(--p,#4f6ef7)}
+.cw{background:var(--card,#fff);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(0,0,0,0.05)}
+.cw h3{font-size:12px;font-weight:700;color:var(--sub,#64748b);text-transform:uppercase;margin-bottom:12px}
+.hi{background:var(--bg,#f0f4ff);border-radius:14px;padding:12px 14px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.hi-info{flex:1}
+.hi-nm{font-size:13px;font-weight:700;color:var(--txt,#1e293b)}
+.hi-mt{font-size:11px;color:var(--sub,#64748b);margin-top:2px}
+.hi-right{text-align:right}
+.hi-rv{font-size:14px;font-weight:800;color:var(--p,#4f6ef7)}
+.hi-rr{font-size:11px;color:#10b981;font-weight:600}
+.delbtn{background:#fee2e2;border:none;cursor:pointer;font-size:15px;padding:8px 10px;color:#ef4444;border-radius:10px;font-weight:700;min-width:36px}
+.delbtn:hover{background:#ef4444;color:#fff}
+.addbtn{width:100%;padding:13px;background:linear-gradient(135deg,var(--p,#4f6ef7),var(--a,#7c3aed));color:#fff;border:none;border-radius:13px;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:14px}
+.pdf-btn{width:100%;padding:13px;background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;border:none;border-radius:13px;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:14px;display:flex;align-items:center;justify-content:center;gap:8px}
+.prof-top{text-align:center;padding:16px 0 14px}
+.av-wrap{position:relative;display:inline-block;margin-bottom:10px}
+.av{width:90px;height:90px;border-radius:50%;background:linear-gradient(135deg,var(--p,#4f6ef7),var(--a,#7c3aed));display:flex;align-items:center;justify-content:center;font-size:40px;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.av-edit{position:absolute;bottom:2px;right:2px;background:var(--p,#4f6ef7);color:#fff;border:none;border-radius:50%;width:28px;height:28px;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.pr-name{font-size:20px;font-weight:800;color:var(--txt,#1e293b)}
+.pr-em{font-size:13px;color:var(--sub,#64748b);margin-top:3px}
+.pf{background:var(--card,#fff);border-radius:14px;padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;gap:12px;box-shadow:0 1px 6px rgba(0,0,0,0.05)}
+.pf-ic{font-size:20px;width:38px;height:38px;background:var(--bg,#f0f4ff);border-radius:10px;display:flex;align-items:center;justify-content:center}
+.pf-inf label{font-size:11px;color:var(--sub,#64748b);font-weight:600}
+.pf-inf p{font-size:14px;font-weight:600;color:var(--txt,#1e293b)}
+.so-btn{width:100%;padding:14px;background:transparent;color:#ef4444;border:2px solid #ef4444;border-radius:13px;font-size:15px;font-weight:700;cursor:pointer;margin-top:10px;margin-bottom:10px}
+.so-btn:hover{background:#ef4444;color:#fff}
+.dp-btn{width:100%;padding:14px;background:#ef4444;color:#fff;border:none;border-radius:13px;font-size:15px;font-weight:700;cursor:pointer}
+.dp-btn:hover{background:#dc2626}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:999;align-items:flex-end;justify-content:center}
+.overlay.on{display:flex}
+.modal{background:var(--card,#fff);border-radius:24px 24px 0 0;padding:26px 20px 32px;width:100%;max-width:420px}
+.modal h2{font-size:17px;font-weight:800;margin-bottom:16px;color:var(--txt,#1e293b)}
+.mbtns{display:flex;gap:10px;margin-top:12px}
+.mbtns button{flex:1;padding:13px;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;border:none}
+.mcx{background:#f1f5f9;color:#1e293b}
+.msv{background:linear-gradient(135deg,var(--p,#4f6ef7),var(--a,#7c3aed));color:#fff}
+.confirm-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:1000;align-items:center;justify-content:center;padding:20px}
+.confirm-overlay.on{display:flex}
+.confirm-box{background:var(--card,#fff);border-radius:20px;padding:28px 22px;width:100%;max-width:320px;text-align:center}
+.confirm-box h3{font-size:17px;font-weight:800;margin-bottom:10px;color:var(--txt,#1e293b)}
+.confirm-box p{font-size:14px;color:var(--sub,#64748b);margin-bottom:22px;line-height:1.5}
+.confirm-btns{display:flex;gap:10px}
+.confirm-btns button{flex:1;padding:13px;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;border:none}
+.cb-no{background:#f1f5f9;color:#1e293b}
+.cb-yes{background:#ef4444;color:#fff}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}
+</style>
+</head>
+<body class="th-blue">
+
+<!-- SIGN IN -->
+<div class="screen on" id="signin">
+  <div class="si-card">
+    <div class="logo">
+      <div class="logo-ic">💹</div>
+      <h1>SIP Pro</h1>
+      <p>Smart Investment Planner</p>
+    </div>
+    <div class="fg"><label>Full Name</label><input id="si-name" type="text" value="Rahul Sharma" placeholder="Your full name"/></div>
+    <div class="fg"><label>Email ID</label><input id="si-email" type="email" value="rahul.sharma@gmail.com" placeholder="Your email"/></div>
+    <div class="fg"><label>Mobile No</label><input id="si-mob" type="tel" value="9876543210" placeholder="Mobile number"/></div>
+    <button class="si-btn" id="si-btn">Sign In →</button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div class="screen" id="mainapp">
+  <div class="app-body">
+
+    <!-- PAGE 1: CALCULATOR -->
+    <div class="pg on" id="pg1">
+      <div class="ph">
+        <h2>💹 SIP Calculator</h2>
+        <button id="pal-toggle" style="background:var(--card);border:none;border-radius:10px;padding:8px 12px;cursor:pointer;font-size:18px;box-shadow:0 2px 8px rgba(0,0,0,0.08)">🎨</button>
+      </div>
+      <div class="card hidden" id="palcard">
+        <div class="ctitle">Choose Theme</div>
+        <div class="pal-row">
+          <div class="pc on" style="background:#4f6ef7" data-th="th-blue"></div>
+          <div class="pc" style="background:#16a34a" data-th="th-green"></div>
+          <div class="pc" style="background:#ea580c" data-th="th-orange"></div>
+          <div class="pc" style="background:#db2777" data-th="th-pink"></div>
+          <div class="pc" style="background:#0d9488" data-th="th-teal"></div>
+          <div class="pc" style="background:#374151" data-th="th-dark"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ctitle">Investment Settings</div>
+        <div class="sg">
+          <div class="sl-row"><span class="sl-lbl">Monthly Investment</span><span class="sl-val" id="v-inv">₹25,000</span></div>
+          <input type="range" id="sl-inv" min="0" max="1000000" step="500" value="25000"/>
+        </div>
+        <div class="sg">
+          <div class="sl-row"><span class="sl-lbl">Annual Interest Rate</span><span class="sl-val" id="v-rate">12%</span></div>
+          <input type="range" id="sl-rate" min="0" max="50" step="0.5" value="12"/>
+        </div>
+        <div class="sg">
+          <div class="sl-row"><span class="sl-lbl">Duration</span><span class="sl-val" id="v-yr">10 Years</span></div>
+          <input type="range" id="sl-yr" min="0" max="50" step="1" value="10"/>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ctitle">Results</div>
+        <div class="rg">
+          <div class="rc"><div class="rl">Total Investment</div><div class="rv" id="r-inv">₹0</div></div>
+          <div class="rc grn"><div class="rl">Total Interest</div><div class="rv" id="r-int">₹0</div></div>
+          <div class="rc full pur"><div class="rl">💰 Total Compounding Value</div><div class="rv" id="r-tot">₹0</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ctitle">Breakdown Chart</div>
+        <canvas id="c-sip" height="220"></canvas>
+      </div>
+    </div>
+
+    <!-- PAGE 2: PORTFOLIO -->
+    <div class="pg" id="pg2">
+      <div class="ph"><h2>📊 Portfolio</h2></div>
+      <button class="pdf-btn" id="pdf-btn">📄 Download PDF Report</button>
+      <div class="dg" id="dStats"></div>
+      <div class="cw"><h3>Fund Distribution</h3><canvas id="c-pie" height="200"></canvas></div>
+      <div class="cw"><h3>Invested vs Returns</h3><canvas id="c-bar" height="200"></canvas></div>
+      <div class="card">
+        <div class="ctitle">Investment History</div>
+        <button class="addbtn" id="add-inv-btn">+ Add Investment</button>
+        <div id="histList"></div>
+      </div>
+    </div>
+
+    <!-- PAGE 3: PROFILE -->
+    <div class="pg" id="pg3">
+      <div class="ph"><h2>👤 Profile</h2></div>
+      <div class="prof-top">
+        <div class="av-wrap">
+          <div class="av" id="avDiv">😊</div>
+          <button class="av-edit" id="av-edit-btn">✏️</button>
+          <input type="file" id="photoIn" accept="image/*" style="display:none"/>
+        </div>
+        <div class="pr-name" id="pr-name">Rahul Sharma</div>
+        <div class="pr-em" id="pr-em">rahul.sharma@gmail.com</div>
+      </div>
+      <div class="pf"><div class="pf-ic">👤</div><div class="pf-inf"><label>Full Name</label><p id="pf-name">Rahul Sharma</p></div></div>
+      <div class="pf"><div class="pf-ic">📱</div><div class="pf-inf"><label>Mobile No</label><p id="pf-mob">+91 9876543210</p></div></div>
+      <div class="pf"><div class="pf-ic">📧</div><div class="pf-inf"><label>Email ID</label><p id="pf-em">rahul.sharma@gmail.com</p></div></div>
+      <div class="pf"><div class="pf-ic">🏦</div><div class="pf-inf"><label>Account No</label><p id="pf-acc">XXXX XXXX 4521</p></div></div>
+      <button class="so-btn" id="so-btn">⬅ Sign Out</button>
+      <button class="dp-btn" id="dp-btn">🗑 Delete Profile</button>
+    </div>
+  </div>
+
+  <nav class="bnav">
+    <button class="nb on" id="nb1"><span class="ni">💹</span><span>Calculator</span></button>
+    <button class="nb" id="nb2"><span class="ni">📊</span><span>Portfolio</span></button>
+    <button class="nb" id="nb3"><span class="ni">👤</span><span>Profile</span></button>
+  </nav>
+</div>
+
+<!-- ADD MODAL -->
+<div class="overlay" id="mod-add">
+  <div class="modal">
+    <h2>➕ Add Investment</h2>
+    <div class="fg"><label>Fund Name</label><input id="m-name" type="text" placeholder="e.g. Axis Bluechip Fund"/></div>
+    <div class="fg"><label>Monthly SIP (₹)</label><input id="m-sip" type="number" placeholder="5000"/></div>
+    <div class="fg"><label>Annual Return (%)</label><input id="m-rate" type="number" placeholder="12"/></div>
+    <div class="fg"><label>Duration (Years)</label><input id="m-yr" type="number" placeholder="10"/></div>
+    <div class="mbtns">
+      <button class="mcx" id="mod-cancel">Cancel</button>
+      <button class="msv" id="mod-save">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM DIALOG -->
+<div class="confirm-overlay" id="confirmDlg">
+  <div class="confirm-box">
+    <h3 id="conf-title">Are you sure?</h3>
+    <p id="conf-msg">This action cannot be undone.</p>
+    <div class="confirm-btns">
+      <button class="cb-no" id="conf-no">Cancel</button>
+      <button class="cb-yes" id="conf-yes">Yes, Delete</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var userData={name:'',email:'',mob:''};
+var investments=[
+  {id:1,name:"Axis Bluechip Fund",sip:10000,rate:13,years:8},
+  {id:2,name:"HDFC Mid Cap Fund",sip:5000,rate:15,years:5},
+  {id:3,name:"SBI Small Cap Fund",sip:3000,rate:18,years:10},
+  {id:4,name:"Mirae Asset Fund",sip:7500,rate:12,years:6},
+  {id:5,name:"Parag Parikh Flexi",sip:8000,rate:14,years:7}
+];
+var nid=6,sipCh=null,pieCh=null,barCh=null,confirmCb=null;
+
+function G(id){return document.getElementById(id);}
+function fmt(n){
+  if(n>=10000000)return '₹'+(n/10000000).toFixed(2)+' Cr';
+  if(n>=100000)return '₹'+(n/100000).toFixed(2)+' L';
+  return '₹'+Math.round(n).toLocaleString('en-IN');
+}
+function sip(m,rate,yrs){
+  var mo=yrs*12,r=rate/(12*100);
+  if(r===0||mo===0){var v=m*mo;return{inv:v,interest:0,total:v};}
+  var tot=m*((Math.pow(1+r,mo)-1)/r)*(1+r);
+  return{inv:m*mo,interest:tot-m*mo,total:tot};
+}
+function css(v){return getComputedStyle(document.body).getPropertyValue(v).trim()||null;}
+
+function showConfirm(title,msg,cb){
+  G('conf-title').textContent=title;G('conf-msg').textContent=msg;confirmCb=cb;
+  G('confirmDlg').classList.add('on');
+}
+G('conf-no').addEventListener('click',function(){G('confirmDlg').classList.remove('on');confirmCb=null;});
+G('conf-yes').addEventListener('click',function(){G('confirmDlg').classList.remove('on');if(confirmCb){confirmCb();confirmCb=null;}});
+
+G('si-btn').addEventListener('click',function(){
+  var n=G('si-name').value.trim(),e=G('si-email').value.trim(),m=G('si-mob').value.trim();
+  if(!n||!e||!m){alert('Please fill all fields');return;}
+  userData={name:n,email:e,mob:m};
+  G('pr-name').textContent=n;G('pr-em').textContent=e;
+  G('pf-name').textContent=n;G('pf-em').textContent=e;G('pf-mob').textContent='+91 '+m;
+  G('signin').classList.remove('on');G('mainapp').classList.add('on');
+  initCalc();renderDash();
+});
+
+G('so-btn').addEventListener('click',function(){
+  showConfirm('Sign Out','Are you sure you want to sign out?',function(){
+    G('mainapp').classList.remove('on');G('signin').classList.add('on');goPage(1);
+  });
+});
+G('dp-btn').addEventListener('click',function(){
+  showConfirm('Delete Profile','This will permanently delete your profile. Cannot be undone.',function(){
+    G('si-name').value='';G('si-email').value='';G('si-mob').value='';
+    G('mainapp').classList.remove('on');G('signin').classList.add('on');goPage(1);
+  });
+});
+
+function goPage(n){
+  for(var i=1;i<=3;i++){G('pg'+i).classList.remove('on');G('nb'+i).classList.remove('on');}
+  G('pg'+n).classList.add('on');G('nb'+n).classList.add('on');
+  if(n===2)renderDash();
+}
+G('nb1').addEventListener('click',function(){goPage(1);});
+G('nb2').addEventListener('click',function(){goPage(2);});
+G('nb3').addEventListener('click',function(){goPage(3);});
+
+G('pal-toggle').addEventListener('click',function(){G('palcard').classList.toggle('hidden');});
+document.querySelectorAll('.pc').forEach(function(el){
+  el.addEventListener('click',function(){
+    document.querySelectorAll('.pc').forEach(function(p){p.classList.remove('on');});
+    el.classList.add('on');document.body.className=el.getAttribute('data-th');
+    setTimeout(function(){initCalc();renderDash();},80);
+  });
+});
+
+function initCalc(){updateCalc();G('sl-inv').oninput=updateCalc;G('sl-rate').oninput=updateCalc;G('sl-yr').oninput=updateCalc;}
+function updateCalc(){
+  var inv=+G('sl-inv').value,rate=+G('sl-rate').value,yr=+G('sl-yr').value;
+  G('v-inv').textContent='₹'+inv.toLocaleString('en-IN');
+  G('v-rate').textContent=rate+'%';
+  G('v-yr').textContent=yr+' Year'+(yr!==1?'s':'');
+  var r=sip(inv,rate,yr);
+  G('r-inv').textContent=fmt(r.inv);G('r-int').textContent=fmt(r.interest);G('r-tot').textContent=fmt(r.total);
+  if(sipCh){sipCh.destroy();sipCh=null;}
+  var p=css('--p')||'#4f6ef7',txt=css('--txt')||'#1e293b';
+  sipCh=new Chart(G('c-sip').getContext('2d'),{
+    type:'doughnut',
+    data:{labels:['Invested','Interest'],datasets:[{data:[Math.max(r.inv,0),Math.max(r.interest,0)],backgroundColor:[p,'#10b981'],borderWidth:0,hoverOffset:6}]},
+    options:{responsive:true,cutout:'62%',plugins:{legend:{position:'bottom',labels:{color:txt,font:{size:12},padding:14}}}}
+  });
+}
+
+function renderDash(){
+  renderHist();
+  var tI=0,tV=0;
+  investments.forEach(function(i){var r=sip(i.sip,i.rate,i.years);tI+=r.inv;tV+=r.total;});
+  G('dStats').innerHTML=
+    '<div class="dc"><div class="dl">Total Invested</div><div class="dv">'+fmt(tI)+'</div></div>'+
+    '<div class="dc"><div class="dl">Current Value</div><div class="dv" style="color:#10b981">'+fmt(tV)+'</div></div>'+
+    '<div class="dc"><div class="dl">Total Returns</div><div class="dv" style="color:#7c3aed">'+fmt(tV-tI)+'</div></div>'+
+    '<div class="dc"><div class="dl">Active Funds</div><div class="dv">'+investments.length+'</div></div>';
+  var lbls=investments.map(function(i){return i.name.split(' ').slice(0,2).join(' ');});
+  var vals=investments.map(function(i){return Math.round(sip(i.sip,i.rate,i.years).total);});
+  var invs=investments.map(function(i){return Math.round(sip(i.sip,i.rate,i.years).inv);});
+  var rets=vals.map(function(v,i){return v-invs[i];});
+  var colors=['#4f6ef7','#10b981','#f59e0b','#ef4444','#8b5cf6','#06b6d4','#ec4899'];
+  var txt=css('--txt')||'#1e293b',brd=css('--brd')||'#e2e8f0';
+  if(pieCh){pieCh.destroy();pieCh=null;}
+  pieCh=new Chart(G('c-pie').getContext('2d'),{
+    type:'doughnut',
+    data:{labels:lbls,datasets:[{data:vals,backgroundColor:colors,borderWidth:0,hoverOffset:6}]},
+    options:{responsive:true,cutout:'55%',plugins:{legend:{position:'bottom',labels:{color:txt,font:{size:11},padding:10,boxWidth:12}}}}
+  });
+  if(barCh){barCh.destroy();barCh=null;}
+  barCh=new Chart(G('c-bar').getContext('2d'),{
+    type:'bar',
+    data:{labels:lbls,datasets:[
+      {label:'Invested',data:invs,backgroundColor:'rgba(79,110,247,0.8)',borderRadius:6},
+      {label:'Returns',data:rets,backgroundColor:'rgba(16,185,129,0.8)',borderRadius:6}
+    ]},
+    options:{responsive:true,plugins:{legend:{labels:{color:txt,font:{size:11}}}},
+      scales:{x:{ticks:{color:txt,font:{size:9}},grid:{color:brd}},y:{ticks:{color:txt,callback:function(v){return v>=100000?'₹'+(v/100000).toFixed(0)+'L':'₹'+v;}},grid:{color:brd}}}}
+  });
+}
+
+function renderHist(){
+  var el=G('histList');el.innerHTML='';
+  if(!investments.length){el.innerHTML='<div style="text-align:center;padding:24px;color:var(--sub,#64748b);font-size:14px">No investments yet.</div>';return;}
+  investments.forEach(function(inv){
+    var r=sip(inv.sip,inv.rate,inv.years),ret=r.inv>0?((r.interest/r.inv)*100).toFixed(1):0;
+    var d=document.createElement('div');d.className='hi';d.id='hi-'+inv.id;
+    d.innerHTML='<div class="hi-info"><div class="hi-nm">'+inv.name+'</div><div class="hi-mt">₹'+inv.sip.toLocaleString('en-IN')+'/mo · '+inv.rate+'% · '+inv.years+'yr</div></div>'+
+      '<div class="hi-right"><div class="hi-rv">'+fmt(r.total)+'</div><div class="hi-rr">+'+ret+'% returns</div></div>'+
+      '<button class="delbtn" data-id="'+inv.id+'">🗑</button>';
+    el.appendChild(d);
+  });
+  el.querySelectorAll('.delbtn').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var id=parseInt(btn.getAttribute('data-id'));
+      var inv=investments.find(function(i){return i.id===id;});
+      if(!inv)return;
+      showConfirm('Remove Investment','Remove "'+inv.name+'" from your portfolio?',function(){
+        investments=investments.filter(function(i){return i.id!==id;});renderDash();
+      });
+    });
+  });
+}
+
+G('add-inv-btn').addEventListener('click',function(){G('mod-add').classList.add('on');});
+G('mod-cancel').addEventListener('click',function(){G('mod-add').classList.remove('on');});
+G('mod-save').addEventListener('click',function(){
+  var n=G('m-name').value.trim(),s=+G('m-sip').value,r=+G('m-rate').value,y=+G('m-yr').value;
+  if(!n||!s||!r||!y){alert('Please fill all fields');return;}
+  investments.push({id:nid++,name:n,sip:s,rate:r,years:y});
+  G('mod-add').classList.remove('on');
+  ['m-name','m-sip','m-rate','m-yr'].forEach(function(id){G(id).value='';});
+  renderDash();
+});
+
+G('av-edit-btn').addEventListener('click',function(){G('photoIn').click();});
+G('photoIn').addEventListener('change',function(e){
+  var f=e.target.files[0];if(!f)return;
+  var rd=new FileReader();
+  rd.onload=function(ev){G('avDiv').innerHTML='<img src="'+ev.target.result+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%"/>';};
+  rd.readAsDataURL(f);
+});
+
+G('pdf-btn').addEventListener('click',function(){
+  var tI=0,tV=0;
+  investments.forEach(function(i){var r=sip(i.sip,i.rate,i.years);tI+=r.inv;tV+=r.total;});
+  var tInt=tV-tI;
+  var date=new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'});
+  var rows='';
+  investments.forEach(function(inv,idx){
+    var r=sip(inv.sip,inv.rate,inv.years),ret=r.inv>0?((r.interest/r.inv)*100).toFixed(1):0;
+    var bg=idx%2===0?'#f0f4ff':'#fff';
+    rows+='<tr style="background:'+bg+'">'+
+      '<td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;font-weight:600">'+inv.name+'</td>'+
+      '<td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;text-align:right">&#8377;'+inv.sip.toLocaleString('en-IN')+'</td>'+
+      '<td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;text-align:right">'+inv.rate+'%</td>'+
+      '<td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;text-align:right">'+inv.years+'yr</td>'+
+      '<td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;text-align:right;color:#4f6ef7;font-weight:700">'+fmt(r.inv)+'</td>'+
+      '<td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;text-align:right;color:#10b981;font-weight:700">'+fmt(r.interest)+'</td>'+
+      '<td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;text-align:right;color:#7c3aed;font-weight:800">'+fmt(r.total)+'</td>'+
+      '<td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;text-align:right;color:#10b981;font-weight:700">+'+ret+'%</td></tr>';
+  });
+  var mx=Math.max.apply(null,investments.map(function(i){return sip(i.sip,i.rate,i.years).total;}))||1;
+  var sw=700,bY=180,cH=150,slot=Math.floor(640/Math.max(investments.length,1)),bw=Math.min(38,Math.floor(slot*0.35));
+  var bar='<svg width="'+sw+'" height="210" xmlns="http://www.w3.org/2000/svg"><rect width="'+sw+'" height="210" fill="#f8faff" rx="8"/>';
+  investments.forEach(function(inv,i){
+    var r=sip(inv.sip,inv.rate,inv.years);
+    var hI=Math.max(4,Math.round((r.inv/mx)*cH)),hR=Math.max(4,Math.round((r.interest/mx)*cH));
+    var cx=30+i*slot+slot/2,x1=cx-bw-2,x2=cx+2;
+    var lbl=inv.name.split(' ').slice(0,2).join(' ');
+    bar+='<rect x="'+x1+'" y="'+(bY-hI)+'" width="'+bw+'" height="'+hI+'" rx="4" fill="#4f6ef7"/>';
+    bar+='<rect x="'+x2+'" y="'+(bY-hR)+'" width="'+bw+'" height="'+hR+'" rx="4" fill="#10b981"/>';
+    bar+='<text x="'+cx+'" y="'+(bY+14)+'" text-anchor="middle" font-size="9" fill="#64748b" font-family="Segoe UI,sans-serif">'+lbl+'</text>';
+  });
+  bar+='<line x1="20" y1="'+bY+'" x2="680" y2="'+bY+'" stroke="#e2e8f0" stroke-width="1.5"/>';
+  bar+='<rect x="14" y="198" width="12" height="10" rx="2" fill="#4f6ef7"/><text x="30" y="208" font-size="11" fill="#64748b" font-family="Segoe UI,sans-serif">Invested</text>';
+  bar+='<rect x="95" y="198" width="12" height="10" rx="2" fill="#10b981"/><text x="111" y="208" font-size="11" fill="#64748b" font-family="Segoe UI,sans-serif">Returns</text></svg>';
+
+  var colors=['#4f6ef7','#10b981','#f59e0b','#ef4444','#8b5cf6','#06b6d4','#ec4899'];
+  var tot2=investments.reduce(function(s,i){return s+sip(i.sip,i.rate,i.years).total;},0)||1;
+  var cx2=110,cy2=100,ro=85,ri=50,sa=-Math.PI/2;
+  var donut='<svg width="360" height="210" xmlns="http://www.w3.org/2000/svg"><rect width="360" height="210" fill="#f8faff" rx="8"/>';
+  investments.forEach(function(inv,i){
+    var sl=(sip(inv.sip,inv.rate,inv.years).total/tot2)*2*Math.PI,ea=sa+sl;
+    var x1=cx2+ro*Math.cos(sa),y1=cy2+ro*Math.sin(sa),x2=cx2+ro*Math.cos(ea),y2=cy2+ro*Math.sin(ea);
+    var xi1=cx2+ri*Math.cos(ea),yi1=cy2+ri*Math.sin(ea),xi2=cx2+ri*Math.cos(sa),yi2=cy2+ri*Math.sin(sa);
+    var lg=sl>Math.PI?1:0;
+    donut+='<path d="M '+x1+' '+y1+' A '+ro+' '+ro+' 0 '+lg+' 1 '+x2+' '+y2+' L '+xi1+' '+yi1+' A '+ri+' '+ri+' 0 '+lg+' 0 '+xi2+' '+yi2+' Z" fill="'+colors[i%7]+'"/>';
+    sa=ea;
+  });
+  investments.forEach(function(inv,i){
+    var lbl=inv.name.split(' ').slice(0,2).join(' ');
+    var pct=((sip(inv.sip,inv.rate,inv.years).total/tot2)*100).toFixed(1);
+    donut+='<rect x="220" y="'+(20+i*26)+'" width="12" height="12" rx="2" fill="'+colors[i%7]+'"/>';
+    donut+='<text x="236" y="'+(31+i*26)+'" font-size="10" fill="#1e293b" font-family="Segoe UI,sans-serif">'+lbl+' ('+pct+'%)</text>';
+  });
+  donut+='</svg>';
+
+  var html='<!DOCTYPE html><html><head><meta charset="UTF-8"/><title>SIP Pro Report</title>'+
+  '<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:Segoe UI,Tahoma,sans-serif;background:#fff;color:#1e293b;padding:32px}'+
+  '.hdr{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #4f6ef7;padding-bottom:16px;margin-bottom:24px}'+
+  '.hdr h1{font-size:22px;font-weight:800;color:#4f6ef7;margin-bottom:4px}.hdr p{font-size:12px;color:#64748b}'+
+  '.badge{background:linear-gradient(135deg,#4f6ef7,#7c3aed);color:#fff;padding:5px 14px;border-radius:20px;font-size:11px;font-weight:700}'+
+  '.stats{display:flex;gap:12px;margin-bottom:24px}.stat{flex:1;background:#f0f4ff;border-radius:12px;padding:14px;text-align:center;border:2px solid #e0e7ff}'+
+  '.stat .sl{font-size:10px;color:#64748b;font-weight:700;text-transform:uppercase;margin-bottom:6px}.stat .sv{font-size:17px;font-weight:800}'+
+  '.charts{display:flex;gap:14px;margin-bottom:24px}.ch{flex:1;background:#f8faff;border-radius:12px;padding:14px;border:2px solid #e0e7ff}'+
+  '.ch h3{font-size:12px;font-weight:700;color:#4f6ef7;margin-bottom:10px}'+
+  'table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:20px}'+
+  'thead tr{background:#4f6ef7}th{color:#fff;padding:10px 12px;text-align:right;font-size:11px}th:first-child{text-align:left}'+
+  '.footer{text-align:center;padding-top:16px;border-top:2px solid #e2e8f0;color:#94a3b8;font-size:11px}'+
+  '@media print{@page{margin:12mm}body{padding:0}}</style></head><body>'+
+  '<div class="hdr"><div><h1>&#x1F4B9; SIP Pro &mdash; Investment Report</h1>'+
+  '<p>Generated: '+date+' &nbsp;|&nbsp; '+userData.name+' &nbsp;|&nbsp; '+userData.email+' &nbsp;|&nbsp; +91 '+userData.mob+'</p></div>'+
+  '<span class="badge">INVESTMENT REPORT</span></div>'+
+  '<div class="stats">'+
+  '<div class="stat"><div class="sl">Total Invested</div><div class="sv" style="color:#4f6ef7">'+fmt(tI)+'</div></div>'+
+  '<div class="stat"><div class="sl">Portfolio Value</div><div class="sv" style="color:#10b981">'+fmt(tV)+'</div></div>'+
+  '<div class="stat"><div class="sl">Total Returns</div><div class="sv" style="color:#7c3aed">'+fmt(tInt)+'</div></div>'+
+  '<div class="stat"><div class="sl">Active Funds</div><div class="sv" style="color:#f59e0b">'+investments.length+'</div></div>'+
+  '</div>'+
+  '<div class="charts"><div class="ch"><h3>&#x1F4CA; Invested vs Returns</h3>'+bar+'</div>'+
+  '<div class="ch"><h3>&#x1F967; Fund Distribution</h3>'+donut+'</div></div>'+
+  '<h2 style="font-size:14px;margin-bottom:12px">&#x1F4CB; Detailed Investment Breakdown</h2>'+
+  '<table><thead><tr><th style="text-align:left">Fund Name</th><th>Monthly SIP</th><th>Rate</th><th>Years</th><th>Total Invested</th><th>Interest Earned</th><th>Final Value</th><th>Return %</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+  '<div class="footer">Generated by SIP Pro &mdash; Smart Investment Planner &mdash; '+date+'</div></body></html>';
+
+  var blob=new Blob([html],{type:'text/html;charset=utf-8'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');
+  a.href=url;a.download='SIP_Pro_Report_'+new Date().toISOString().slice(0,10)+'.html';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(url);},2000);
+});
+
+initCalc();
+</script>
+</body>
+</html>
